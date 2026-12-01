@@ -1,4 +1,5 @@
 import express from "express";
+import { flightRouter } from "./modules/flights/flight.routes";
 
 const app = express();;
 
@@ -8,5 +9,7 @@ app.get("/health", (req, res) => {
 		status: "ok"
 	})
 })
+
+app.use('/flights', flightRouter)
 
 export default app;
