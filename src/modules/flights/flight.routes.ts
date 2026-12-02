@@ -1,12 +1,9 @@
 import Router from 'express';
+import { searchFlights } from './flight.controller';
 
 const flightRouter = Router();
 
 
-flightRouter.get('/', (req, res) => {
-	res.json({
-		message: "List of Flights"
-	})
-});
+flightRouter.get('/', searchFlights);
 
 export { flightRouter }
