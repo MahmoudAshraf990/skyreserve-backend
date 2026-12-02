@@ -1,15 +1,20 @@
 import { Request, Response } from 'express'
 import { flightService } from './flight.service'
+import { flightSearchSchema } from './flight.schema';
 
 export function searchFlights(req: Request, res: Response): void {
 
-	const { origin, destination, departureDate } = req.query;
+	const result = flightSearchSchema.safeParse(req.query);
 
-	const flights = flightService.searchFlights({
-		origin: origin as string | undefined,
-		destination: destination as string | undefined,
-		departureDate: departureDate as string | undefined
-	});
+	if (!result.success) {
+		res.status(400).json({
+			error: "Invalid Search Parameters",
+			details: result.error.message
+		})
+		return;
+	}
+
+	const flights = flightService.searchFlights(result.data);
 
 	res.status(200).json({
 		data: flights
