@@ -8,9 +8,14 @@ CREATE TABLE flights (
 
 	departure_date DATE NOT NULL,
 
-	price_eur NUMERIC(10, 2) NOT NULL,
+	price_eur NUMERIC(10, 2) NOT NULL
+		CHECK(price_eur >= 0),
 
 	available_seats INTEGER NOT NULL
+		CHECK(available_seats >= 0),
+
+	CONSTRAINT different_airports
+        CHECK (origin <> destination)
 
 );
 
