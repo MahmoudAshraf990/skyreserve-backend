@@ -7,7 +7,7 @@ export interface CreateBookingInput {
 
 export interface Booking extends CreateBookingInput {
 	id: string,
-	status: 'Confirmed' | 'Cancelled'
+	status: "CONFIRMED" | "CANCELLED";
 }
 
 

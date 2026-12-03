@@ -5,7 +5,7 @@ import { Booking, CreateBookingInput } from './booking.types'
 
 export const bookingRepository = {
 
-	async isSeatBooked(flightId: string, seatNumber: string): Promise<Boolean> {
+	async isSeatBooked(flightId: string, seatNumber: string): Promise<boolean> {
 		// check weather a seat is booked or not! 
 		const sql = `
 		SELECT 1
