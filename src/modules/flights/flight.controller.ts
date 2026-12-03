@@ -2,7 +2,7 @@ import { Request, Response } from 'express'
 import { flightService } from './flight.service'
 import { flightSearchSchema } from './flight.schema';
 
-export function searchFlights(req: Request, res: Response): void {
+export async function searchFlights(req: Request, res: Response): Promise<void> {
 
 	const result = flightSearchSchema.safeParse(req.query);
 
@@ -14,7 +14,7 @@ export function searchFlights(req: Request, res: Response): void {
 		return;
 	}
 
-	const flights = flightService.searchFlights(result.data);
+	const flights = await flightService.searchFlights(result.data);
 
 	res.status(200).json({
 		data: flights

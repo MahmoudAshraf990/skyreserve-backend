@@ -10,7 +10,7 @@ type FlightRow = {
 	destination: string,
 	departureDate: string,
 	priceEUR: string,
-	availableSeats: string
+	availableSeats: number
 }
 
 export const flightRepository = {
@@ -21,13 +21,12 @@ export const flightRepository = {
 		const sql = `
 		SELECT
 			id,
-			flight_number AS flightNumber,
+			flight_number AS "flightNumber",
 			origin,
 			destination,
-			departure_date AS departureDate,
-			price_eur AS priceEUR,
-			available_seats AS availableSeats
-		
+			departure_date AS "departureDate",
+			price_eur AS "priceEUR",
+			available_seats AS "availableSeats"
 		FROM flights
 		WHERE($1::text IS NULL OR origin = $1)
 			AND($2::text IS NULL OR destination = $2)
@@ -46,7 +45,7 @@ export const flightRepository = {
 			values
 		);
 
-		return result.map((row) => ({
+		return result.rows.map((row) => ({
 			...row,
 			priceEUR: Number(row.priceEUR)
 		}));

@@ -1,10 +1,10 @@
-import { FlightSearchFilters } from "./flight.types";
+import { FlightSearchFilters, Flight } from "./flight.types";
 import { flightRepository } from "./flight.repository";
 
 
 export const flightService = {
 
-	searchFlights(filters: FlightSearchFilters) {
+	searchFlights(filters: FlightSearchFilters): Promise<Flight[]> {
 		const normalizedFilters = {
 			...filters,
 			origin: filters.origin?.toUpperCase(),
