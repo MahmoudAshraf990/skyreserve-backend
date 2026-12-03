@@ -18,6 +18,38 @@ export const bookingRepository = {
 		const result = await pool.query(sql, [flightId, seatNumber]);
 
 		return result.rows.length > 0
+	},
+
+	async create(input: CreateBookingInput): Promise<Booking> {
+
+		const sql = `
+		INSERT INTO bookings(
+			flight_id,
+			seat_number,
+			passenger_name
+		)
+		VALUES ($1, $2, $3)
+		RETURNING
+			id,
+			flight_id AS "flightId",
+			seat_number AS "seatNumber",
+			passenger_name AS "passengerName",
+			status
+		`
+		const result = await pool.query(sql, [
+			input.flightId,
+			input.seatNumber,
+			input.passengerName
+		])
+
+		const booking = result.rows[0];
+
+		if (!booking) {
+			throw new Error("Inserting booking returned no rows")
+		}
+
+		return booking;
+
 	}
 
 
