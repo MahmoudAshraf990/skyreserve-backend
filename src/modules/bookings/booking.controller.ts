@@ -4,7 +4,7 @@ import { CreateBookingSchema } from "./booking.schema"
 
 export async function createBooking(req: Request, res: Response): Promise<void> {
 
-	const parsedInput = CreateBookingSchema.safeParse(req.query);
+	const parsedInput = CreateBookingSchema.safeParse(req.body);
 
 	if (!parsedInput.success) {
 		res.status(400).json({
