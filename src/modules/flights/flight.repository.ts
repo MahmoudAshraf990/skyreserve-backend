@@ -1,50 +1,56 @@
+import { pool } from "../../db/pools"
 import { Flight, FlightSearchFilters } from "./flight.types";
 
-const flights: Flight[] = [
-	{
-		id: "1",
-		flightNumber: "SR101",
-		origin: "CAI",
-		destination: "MUC",
-		departureDate: "2027-01-10",
-		priceEUR: 199,
-		availableSeats: 20
-	},
-	{
-		id: "2",
-		flightNumber: "SR102",
-		origin: "CAI",
-		destination: "BER",
-		departureDate: "2027-01-10",
-		priceEUR: 150,
-		availableSeats: 15
-	},
-	{
-		id: "3",
-		flightNumber: "SR103",
-		origin: "CAI",
-		destination: "MUC",
-		departureDate: "2027-01-11",
-		priceEUR: 220,
-		availableSeats: 30
-	}
-]
+
+//Shape of the raw PostgreSQL query result (separate db model and app model)
+type FlightRow = {
+	id: string,
+	flightNumber: string,
+	origin: string,
+	destination: string,
+	departureDate: string,
+	priceEUR: string,
+	availableSeats: string
+}
 
 export const flightRepository = {
-	findAll(): Flight[] {
-		return flights;
-	},
 
-	findMany(filters: FlightSearchFilters): Flight[] {
-		return flights.filter((flight) => {
-			return (
-				(!filters.origin || flight.origin === filters.origin)
-				&&
-				(!filters.destination || flight.destination === filters.destination)
-				&&
-				(!filters.departureDate || flight.departureDate === filters.departureDate)
-			)
-		})
+	async findMany(filters: FlightSearchFilters): Promise<Flight[]> {
+
+		// use paramterized query 
+		const sql = `
+		SELECT
+			id,
+			flight_number AS flightNumber,
+			origin,
+			destination,
+			departure_date AS departureDate,
+			price_eur AS priceEUR,
+			available_seats AS availableSeats
+		
+		FROM flights
+		WHERE($1::text IS NULL OR origin = $1)
+			AND($2::text IS NULL OR destination = $2)
+			AND($3::date IS NULL OR departure_date = $3)
+		ORDER BY departure_date, flight_number
+		`
+
+		const values = [
+			filters.origin ?? null,
+			filters.destination ?? null,
+			filters.departureDate ?? null
+		]
+
+		const result = await pool.query<FlightRow>(
+			sql,
+			values
+		);
+
+		return result.map((row) => ({
+			...row,
+			priceEUR: Number(row.priceEUR)
+		}));
+
 	}
 
 }
