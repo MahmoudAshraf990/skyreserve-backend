@@ -6,9 +6,6 @@ import { bookingRepository } from "./booking.repository";
 export const bookingService = {
 
 	async createBooking(input: CreateBookingInput): Promise<Booking | null> {
-		if (await bookingRepository.isSeatBooked(input.flightId, input.seatNumber))
-			return null;
-
 		try {
 			return await bookingRepository.create(input);
 		} catch (error) {
