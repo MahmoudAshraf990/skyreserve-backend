@@ -9,7 +9,17 @@ export const bookingService = {
 		if (await bookingRepository.isSeatBooked(input.flightId, input.seatNumber))
 			return null;
 
-		return bookingRepository.create(input);
+		try {
+			return await bookingRepository.create(input);
+		} catch (error) {
+			if (typeof error === "object" && error !== null && "code" in error && "constraint" in error) {
+				if (error.code === '23505' && error.constraint === 'unique_confirmed_booking_per_sear')
+					return null;
+			}
+
+			throw error;
+		}
+
 	}
 
 

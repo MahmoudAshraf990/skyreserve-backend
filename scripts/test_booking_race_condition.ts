@@ -1,6 +1,6 @@
 const flightId = "3697ce33-c550-461c-81cc-354127c8cfb0"
 
-const seatNumber = "47F";
+const seatNumber = "43A";
 const numberOfRequests = 20;
 
 
