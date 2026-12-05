@@ -18,7 +18,7 @@ export async function createBooking(req: Request, res: Response): Promise<void> 
 
 	if (!result) {
 		res.status(409).json({
-			message: "This seat number is already booked try another place!"
+			message: "Seat unavailable or flight sold out"
 		});
 		return;
 	}

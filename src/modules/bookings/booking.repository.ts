@@ -20,37 +20,70 @@ export const bookingRepository = {
 		return result.rows.length > 0
 	},
 
-	async create(input: CreateBookingInput): Promise<Booking> {
+	async create(input: CreateBookingInput): Promise<Booking | null> {
 
-		const sql = `
-		INSERT INTO bookings(
-			flight_id,
-			seat_number,
-			passenger_name
-		)
-		VALUES ($1, $2, $3)
-		RETURNING
-			id,
-			flight_id AS "flightId",
-			seat_number AS "seatNumber",
-			passenger_name AS "passengerName",
-			status
-		`
-		const result = await pool.query(sql, [
-			input.flightId,
-			input.seatNumber,
-			input.passengerName
-		])
+		const client = await pool.connect(); // borrow one client from our pool
 
-		const booking = result.rows[0];
+		try {
+			// start transaction 
+			await client.query("BEGIN");
 
-		if (!booking) {
-			throw new Error("Inserting booking returned no rows")
+			// Insert booking
+			const sql = `
+			INSERT INTO bookings(
+				flight_id,
+				seat_number,
+				passenger_name
+			)
+			VALUES ($1, $2, $3)
+			RETURNING
+				id,
+				flight_id AS "flightId",
+				seat_number AS "seatNumber",
+				passenger_name AS "passengerName",
+				status
+			`
+			const result = await client.query<Booking>(sql, [
+				input.flightId,
+				input.seatNumber,
+				input.passengerName
+			]);
+
+			const booking = result.rows[0];
+			if (!booking) {
+				throw Error("Booking insert returned no row")
+			}
+
+			// decrease available rows
+			const updateResult = await client.query(
+				`UPDATE flights
+				SET available_seats = available_seats -1
+				WHERE id = $1
+					AND available_seats > 0
+				RETURNING id`,
+				[input.flightId]
+			);
+
+			// No seats left! Undo the booking
+			if (updateResult.rowCount !== 1) {
+				await client.query("ROLLBACK");
+				return null;
+			}
+
+			// all success
+			await client.query("COMMIT");
+
+			return booking;
+
+		} catch (error) {
+			// if sth failed undo changes
+			await client.query("ROLLBACK");
+			throw error;
+		} finally {
+			//return connection to the pool
+			client.release();
 		}
 
-		return booking;
-
 	}
-
 
 }
